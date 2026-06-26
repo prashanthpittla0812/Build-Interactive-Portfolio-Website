@@ -45,10 +45,36 @@ export function Contact() {
     },
   ];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Form submitted:", formData);
-    // Add form submission logic here
+    setStatus("submitting");
+    try {
+      const response = await fetch("http://localhost:8001/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
+      
+      if (!response.ok) {
+        throw new Error("Failed to send message");
+      }
+      
+      setStatus("success");
+      setFormData({ name: "", email: "", message: "" });
+      
+      // Reset success message after 5 seconds
+      setTimeout(() => setStatus("idle"), 5000);
+    } catch (error) {
+      console.error("Contact error:", error);
+      setStatus("error");
+      setErrorMessage("Something went wrong. Please try again later.");
+      setTimeout(() => setStatus("idle"), 5000);
+    }
   };
 
   return (
@@ -220,13 +246,24 @@ export function Contact() {
                 />
               </div>
 
+              {status === "success" && (
+                <div className="p-3 bg-emerald-500/20 border border-emerald-500/50 text-emerald-400 rounded-lg text-sm text-center">
+                  Message sent successfully! I'll get back to you soon.
+                </div>
+              )}
+              {status === "error" && (
+                <div className="p-3 bg-red-500/20 border border-red-500/50 text-red-400 rounded-lg text-sm text-center">
+                  {errorMessage}
+                </div>
+              )}
               <Button
                 type="submit"
                 size="lg"
-                className="w-full bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-500 hover:from-cyan-400 hover:via-blue-400 hover:to-indigo-400 text-white border-0 shadow-lg shadow-blue-500/50 hover:shadow-xl hover:shadow-blue-500/60 transition-all duration-300"
+                disabled={status === "submitting"}
+                className="w-full bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-500 hover:from-cyan-400 hover:via-blue-400 hover:to-indigo-400 text-white border-0 shadow-lg shadow-blue-500/50 hover:shadow-xl hover:shadow-blue-500/60 transition-all duration-300 disabled:opacity-70"
               >
-                <Send className="w-5 h-5 mr-2" />
-                Send Message
+                <Send className={`w-5 h-5 mr-2 ${status === "submitting" ? "animate-pulse" : ""}`} />
+                {status === "submitting" ? "Sending..." : "Send Message"}
               </Button>
             </form>
           </motion.div>

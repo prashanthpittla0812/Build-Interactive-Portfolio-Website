@@ -1043,12 +1043,13 @@ function VoiceMode({ onBack }: { onBack: () => void }) {
          return; 
       }
 
-      const chatRes = await fetch("http://localhost:8001/api/chat/stream", {
+      const sessionId = crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).substring(2, 15);
+      const chatRes = await fetch("http://localhost:8001/api/chat", {
          method: "POST",
          headers: { "Content-Type": "application/json" },
          body: JSON.stringify({
            messages: [{ role: "user", content: text }],
-           session_id: null
+           session_id: sessionId
          })
       });
       if (!chatRes.ok) throw new Error("Chat failed");
@@ -1373,12 +1374,14 @@ function ChatMode({ onBack }: { onBack: () => void }) {
     setMessages((prev) => [...prev, { role: "assistant", content: "", id: assistantMsgId }]);
 
     try {
+      const sessionId = crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).substring(2, 15);
       const response = await fetch("http://localhost:8001/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messages: [...messages, userMsg].map(m => ({ role: m.role, content: m.content }))
-        })
+        body: JSON.stringify({ 
+           messages: [...messages, userMsg].map(m => ({ role: m.role, content: m.content })),
+           session_id: sessionId 
+        }),
       });
 
       if (!response.ok) throw new Error("Failed to fetch");
