@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: prashanth_ai_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: prashanth_ai
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  chromadb:
+    image: chromadb/chroma:latest
+    container_name: prashanth_ai_chroma
+    ports:
+      - "8001:8000" # Mapped to 8001 since backend might use 8000
+    volumes:
+      - chroma_data:/chroma/chroma
+    restart: unless-stopped
+
+  # ollama needs to run locally or with GPU passthrough for good performance
+  # We leave it out of this compose for simplicity of deployment, assuming it's accessible via host.docker.internal or a remote IP
+
+volumes:
+  postgres_data:
+  chroma_data:

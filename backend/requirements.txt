@@ -1,0 +1,16 @@
+fastapi
+uvicorn
+ollama
+chromadb
+sentence-transformers
+pydantic
+pydantic-settings
+python-dotenv
+sqlalchemy
+alembic
+psycopg2-binary
+passlib[bcrypt]
+PyJWT
+python-multipart
+faster-whisper
+httpx
