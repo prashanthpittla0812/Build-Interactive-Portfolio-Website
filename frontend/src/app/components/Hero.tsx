@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
 import { Github, Linkedin, Mail, Download, ChevronDown } from "lucide-react";
 import { Button } from "./ui/button";
-import resumePdf from "../../imports/Resume__1_.pdf";
+import resumePdf from "../../imports/prashanth-pittla-resume.pdf";
 import profileImage from "../../imports/profile.jpg";
 
 export function Hero() {

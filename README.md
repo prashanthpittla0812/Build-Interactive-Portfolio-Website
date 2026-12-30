@@ -1,63 +1,8 @@
-# Prashanth AI Portfolio Assistant
+# Prashanth Pittla: Portfolio
 
-This project extends the interactive portfolio with a local AI assistant named "Prashanth AI". The backend is powered by FastAPI, ChromaDB for RAG (Retrieval-Augmented Generation), and Ollama using the `qwen3:8b` model.
+A static portfolio site built with React, Vite, Three.js (React Three Fiber), GSAP and Lenis. It needs no server, database or API key, and it can be hosted free on GitHub Pages or any static host.
 
-## Prerequisites
-
-1.  **Node.js & pnpm**: For running the React frontend.
-2.  **Python 3.9+**: For running the FastAPI backend.
-3.  **Ollama**: Must be installed and running locally.
-    *   Pull the model: `ollama run qwen3:8b` (ensure it stays running in the background).
-
-## Project Structure
-
-*   `src/`: Contains the React + Vite frontend.
-*   `backend/`: Contains the FastAPI python backend.
-    *   `data/`: Markdown files containing portfolio knowledge.
-    *   `rag/`: Scripts for ingesting data into ChromaDB and retrieving it.
-    *   `services/`: LLM integration using Ollama.
-
-## Setup Instructions
-
-### 1. Backend Setup
-
-Open a new terminal and navigate to the `backend` directory:
-
-```bash
-cd backend
-python -m venv venv
-# Windows
-.\venv\Scripts\activate
-# Mac/Linux
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-Copy the environment variables template:
-```bash
-cp .env.example .env
-```
-
-### 2. Ingest Data for RAG
-
-Before starting the server, populate the ChromaDB vector database with the portfolio knowledge:
-
-```bash
-python rag/ingest.py
-```
-*Note: This will download the embedding model `BAAI/bge-small-en-v1.5` the first time it runs.*
-
-### 3. Start the Backend Server
-
-```bash
-uvicorn app:app --reload --host 0.0.0.0 --port 8000
-```
-The backend will be available at `http://localhost:8000`.
-
-### 4. Start the Frontend
-
-Open another terminal in the root directory and navigate to the frontend folder:
+## Run locally
 
 ```bash
 cd frontend
@@ -65,10 +10,41 @@ npm install
 npm run dev
 ```
 
-The React frontend will be available at `http://localhost:5173`. 
-Open it, click "Talk To Prashanth AI", and start chatting!
+Open http://localhost:5173.
 
-## Features
-- **RAG System**: Injects personal portfolio details into the LLM context.
-- **Streaming Response**: Progressive UI updates with typing animations.
-- **Voice Placeholders**: Backend ready for Text-to-Speech and Speech-to-Text integration.
+## Edit the content
+
+- Text, dates, links and skills: `frontend/src/app/content.ts`
+- Chat topics and keywords: `frontend/src/app/assistant.ts`
+- Resume: replace `frontend/src/imports/prashanth-pittla-resume.pdf`, keeping the filename
+- Photo: replace `frontend/src/imports/profile.jpg` (portrait, 4:5)
+- Page sections: `frontend/src/app/sections/`
+- 3D scene: `frontend/src/app/components/HeroScene.tsx`
+- Colours, fonts and spacing: `frontend/src/styles/portfolio.css`
+
+The chat matches keywords and answers from `content.ts` in the visitor's browser. It does not use an AI model.
+
+## Contact form
+
+By default the form opens the visitor's email app with the message filled in, so it works on static hosting. To store messages in the FastAPI backend instead, build with `VITE_API_URL=https://your-backend`.
+
+## Other pages
+
+`/login` and `/admin` are earlier pages that are not linked from the site. They need an authentication API that the current backend does not provide.
+
+## Publish on GitHub Pages
+
+1. In the GitHub repository, open Settings > Pages and set Source to **GitHub Actions**.
+2. Push to `main`. `.github/workflows/deploy.yml` builds and publishes the site.
+
+## Backend (optional, not used by the site)
+
+`backend/` has a FastAPI service with chat (through a local Ollama model) and contact endpoints. `backend/legacy/` holds older voice, login and RAG code that is not connected.
+
+```bash
+cd backend
+python -m venv venv
+venv\Scripts\activate        # macOS/Linux: source venv/bin/activate
+pip install fastapi uvicorn httpx pydantic-settings sqlalchemy psycopg2-binary
+uvicorn main:app --reload --port 8001
+```
